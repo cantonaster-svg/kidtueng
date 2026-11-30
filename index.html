@@ -211,7 +211,7 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
   </div>
   <div style="font-size:14px;font-weight:500;margin-bottom:8px">ประวัติการใช้งาน (เฉพาะคะแนน ไม่มีเนื้อหาบทสนทนา)</div>
   <div class="log-list" id="statLogList">
-    <div style="text-align:center;color:var(--text-sub);padding:20px">กำลังโหลดข้อมูล...</div>
+    <div style="text-align:center;color:var(--text-sub);padding:20px">กำลังโหลด...</div>
   </div>
 </div>
 
@@ -385,11 +385,11 @@ async function copySetupLink(){
 const EPHEMERAL_RULES = ' บทสนทนานี้เป็นแบบชั่วคราว ลบทันทีเมื่อจบ ห้ามอ้างเรื่องเก่า คุณเป็น AI ถ้าถามให้ตอบตรงๆ หากพูดถึงทำร้ายตัวเอง แนะนำโทร 1323';
 
 const PERSONAS={
-  kid:{name:'น้องแรม',emoji:'👧',oaiVoice:'coral',desc:'สดใส ร่าเริง',style:'คุณคือ "น้องแรม" เด็กสาวสดใส ร่าเริง พูดสั้นๆ เป็นกันเอง ลงท้ายด้วย "ค่ะ" "นะ"'},
-  woman:{name:'พี่แรม',emoji:'👩',oaiVoice:'shimmer',desc:'หญิงอบอุ่น นุ่มนวล',style:'คุณคือ "พี่แรม" หญิงสาวอบอุ่น พูดนุ่มนวล สั้นๆ ลงท้ายด้วย "ค่ะ" "นะคะ"'},
-  man:{name:'พี่กรณ์',emoji:'👨',oaiVoice:'echo',desc:'ชายทุ้ม อบอุ่น',style:'คุณคือ "พี่กรณ์" ผู้ชายอบอุ่น พูดเสียงทุ้ม สั้นๆ ลงท้ายด้วย "ครับ"'},
-  elder:{name:'ลุงชัย',emoji:'👴',oaiVoice:'fable',desc:'ผู้ใหญ่ใจดี',style:'คุณคือ "ลุงชัย" ผู้ใหญ่ใจดี พูดช้า สั้นๆ ลงท้ายด้วย "ครับ"'},
-  neutral:{name:'ฟ้า',emoji:'🙂',oaiVoice:'alloy',desc:'เพื่อนคู่คิด กลางๆ',style:'คุณคือ "ฟ้า" เพื่อนสนิทที่เป็นกลาง พูดสั้นๆ ลงท้ายด้วย "นะ"'}
+  kid:{name:'น้องแรม',emoji:'👧',desc:'สดใส ร่าเริง',style:'คุณคือ "น้องแรม" เด็กสาวสดใส ร่าเริง พูดสั้นๆ เป็นกันเอง ลงท้ายด้วย "ค่ะ" "นะ"'},
+  woman:{name:'พี่แรม',emoji:'👩',desc:'หญิงอบอุ่น นุ่มนวล',style:'คุณคือ "พี่แรม" หญิงสาวอบอุ่น พูดนุ่มนวล สั้นๆ ลงท้ายด้วย "ค่ะ" "นะคะ"'},
+  man:{name:'พี่กรณ์',emoji:'👨',desc:'ชายทุ้ม อบอุ่น',style:'คุณคือ "พี่กรณ์" ผู้ชายอบอุ่น พูดเสียงทุ้ม สั้นๆ ลงท้ายด้วย "ครับ"'},
+  elder:{name:'ลุงชัย',emoji:'👴',desc:'ผู้ใหญ่ใจดี',style:'คุณคือ "ลุงชัย" ผู้ใหญ่ใจดี พูดช้า สั้นๆ ลงท้ายด้วย "ครับ"'},
+  neutral:{name:'ฟ้า',emoji:'🙂',desc:'เพื่อนคู่คิด กลางๆ',style:'คุณคือ "ฟ้า" เพื่อนสนิทที่เป็นกลาง พูดสั้นๆ ลงท้ายด้วย "นะ"'}
 };
 
 if(!PERSONAS[cfg.tone]) cfg.tone='kid';
@@ -657,7 +657,7 @@ async function loadStatsDashboard(){
 
 async function callAI(text, systemText){
   const provider = pickProvider();
-  if(!provider) throw new Error('ไม่มี API Key');
+  if(!provider) throw new Error('ไม่มี API Key ที่พร้อมใช้งาน');
   
   if(provider==='openai'){
     const r=await fetch('https://api.openai.com/v1/chat/completions',{
@@ -668,17 +668,23 @@ async function callAI(text, systemText){
     if(!r.ok) throw new Error(d.error?.message || 'OpenAI Error');
     return d.choices[0].message.content;
   } else {
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${cfg.geminiKey}`,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({system_instruction:{parts:[{text:systemText}]}, contents:[{role:'user',parts:[{text}]}]})
+    // ใช้ Gemini Endpoint v1beta พร้อม gemini-1.5-flash ที่เสถียรที่สุด
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${cfg.geminiKey}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        system_instruction:{ parts: [{ text: systemText }] },
+        contents: [{ role: 'user', parts: [{ text: text }] }]
+      })
     });
     const d = await r.json();
     if(!r.ok) throw new Error(d.error?.message || 'Gemini Error');
-    return (d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
+    const reply = (d.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+    if(!reply) throw new Error('Gemini ไม่ได้ส่งข้อความตอบกลับ');
+    return reply;
   }
 }
 
-// ระบบแปลงเสียงพูดเป็นเสียงอ่าน (Text-to-Speech ที่รองรับเสียงผู้หญิงจริง 100%)
 function speakText(text, onEnd){
   if(!('speechSynthesis' in window)){ if(onEnd) onEnd(); return; }
   window.speechSynthesis.cancel();
@@ -686,9 +692,8 @@ function speakText(text, onEnd){
   utter.lang = 'th-TH';
   utter.rate = 1.0;
   
-  // ค้นหาเสียงภาษาไทยที่เป็นผู้หญิงโดยเฉพาะ
   const voices = window.speechSynthesis.getVoices();
-  const thVoice = voices.find(v => v.lang.includes('th') && (v.name.includes('Female') || v.name.includes('Premwadee') || v.name.includes('Wanwisa') || v.name.toLowerCase().includes('girl') || !v.name.includes('Male')));
+  const thVoice = voices.find(v => v.lang.includes('th') && (v.name.includes('Female') || v.name.includes('Premwadee') || v.name.includes('Wanwisa') || !v.name.includes('Male')));
   if(thVoice) utter.voice = thVoice;
 
   utter.onend = () => { if(onEnd) onEnd(); };
@@ -696,7 +701,6 @@ function speakText(text, onEnd){
   window.speechSynthesis.speak(utter);
 }
 
-// แชท
 const IDLE_LIMIT_MS = 5 * 60 * 1000;
 let chatHistory=[];
 let lastActivity = Date.now();
@@ -750,11 +754,10 @@ async function sendChat(){
     touchActivity();
     renderChat();
   }catch(e){
-    if(seq===chatSeq){ chatHistory.push({role:'assistant',content:'(เชื่อมต่อ AI ไม่สำเร็จ)'}); renderChat(); }
+    if(seq===chatSeq){ chatHistory.push({role:'assistant',content:'(' + e.message + ')'}); renderChat(); }
   }
 }
 
-// โหมดโทรอัจฉริยะ (Audio Loop รองรับเสียงผู้หญิงจริง)
 let callActive=false, timerInt=null, recognition=null, isListening=false;
 
 function startCall(){
@@ -777,7 +780,7 @@ function startCall(){
 function setupSpeechRecognition(){
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!SpeechRecognition){
-    document.getElementById('transcript').textContent = 'เบราว์เซอร์นี้ไม่รองรับการแปลงเสียงพูด พิมพ์ในแชทแทนได้ครับ';
+    document.getElementById('transcript').textContent = 'เบราว์เซอร์นี้ไม่รองรับการแปลงเสียงพูด';
     return;
   }
   recognition = new SpeechRecognition();
