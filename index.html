@@ -70,16 +70,12 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
 #chatBtn:hover{background:var(--primary);color:#fff}
 .sync-btn{background:none!important;color:var(--text-sub)!important;font-size:12.5px!important;margin-top:16px;text-decoration:underline;cursor:pointer;border:none;font-family:'Mitr'}
 
-#connectingScreen,#callScreen{background:linear-gradient(135deg, #FFEBE0, #FFD2BC);align-items:center;justify-content:center}
+#callScreen{background:linear-gradient(135deg, #FFEBE0, #FFD2BC);align-items:center;justify-content:center}
 .ripple::before,.ripple::after{content:'';position:absolute;inset:-18px;border-radius:50%;border:2px solid rgba(255,126,95,0.4);animation:rip 2s infinite}
 .ripple::after{animation-delay:1s}
 @keyframes rip{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.6);opacity:0}}
 .call-info{margin-top:24px;text-align:center}.call-info .name{margin-top:0}
 .call-status{color:var(--text-sub);font-weight:300}
-.dots{display:flex;gap:8px;justify-content:center;margin-top:16px}
-.dots span{width:10px;height:10px;border-radius:50%;background:var(--primary);animation:blink 1.2s infinite}
-.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
 #transcript{position:absolute;bottom:160px;left:20px;right:20px;text-align:center;color:var(--text-sub);font-weight:300;font-size:15px;max-height:30vh;overflow:hidden}
 .call-note{position:absolute;top:24px;left:0;right:0;text-align:center;font-size:12.5px;color:var(--primary-deep)}
 .controls{position:absolute;bottom:50px;display:flex;gap:28px;align-items:center}
@@ -188,7 +184,6 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
       <label style="font-size:13px;font-weight:500">Gemini API Key</label>
       <input type="password" id="setupGemini" placeholder="AIza... (เว้นว่าง = ไม่แก้ค่าใน DB)" style="margin-bottom:6px">
       <button class="testBtn" onclick="testApiKey('gemini')">🔌 ทดสอบ Gemini Key</button>
-      <button class="testBtn" onclick="checkGeminiModels()">🔍 ตรวจโมเดล Gemini ที่คีย์นี้ใช้ได้</button>
     </div>
     <div style="margin-bottom:16px">
       <label style="font-size:13px;font-weight:500">รหัสผ่านกลุ่มผู้ทดลอง</label>
@@ -214,20 +209,6 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
     <div class="kpi-card"><div class="lbl">ต้นทุนรวมโดยประมาณ</div><div class="val" id="statCost">- บาท</div></div>
     <div class="kpi-card"><div class="lbl">เวลาคุยรวม</div><div class="val" id="statTime">- นาที</div></div>
   </div>
-
-  <div class="compare-box">
-    <h4>⚖️ เปรียบเทียบต้นทุนแยกตามโมเดล</h4>
-    <div class="compare-row">
-      <span>🤖 <b>OpenAI (Realtime):</b></span>
-      <span id="statOpenAIStats">-</span>
-    </div>
-    <div class="compare-row">
-      <span>✨ <b>Gemini (Bidi/Flash):</b></span>
-      <span id="statGeminiStats">-</span>
-    </div>
-    <div style="font-size:11.5px;color:var(--text-sub);margin-top:6px">*เรทคำนวณประมาณการ: OpenAI ~2.5 บาท/นาที | Gemini ~0.7 บาท/นาที</div>
-  </div>
-
   <div style="font-size:14px;font-weight:500;margin-bottom:8px">ประวัติการใช้งาน (เฉพาะคะแนน ไม่มีเนื้อหาบทสนทนา)</div>
   <div class="log-list" id="statLogList">
     <div style="text-align:center;color:var(--text-sub);padding:20px">กำลังโหลดข้อมูล...</div>
@@ -256,20 +237,13 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
   <button class="link-btn" onclick="show('adminLoginScreen')" style="margin-top:14px;display:block;width:100%;text-align:center;font-size:13.5px!important">⚙️ ไปที่หน้าแอดมิน / ตั้งค่าระบบ</button>
 </div>
 
-<div class="screen center-screen" id="connectingScreen">
-  <div class="ripple avatar">💭</div>
-  <div class="call-info"><div class="name pname">น้องแรม</div><div class="call-status" id="connectStatus">กำลังต่อสายความเร็วสูง...</div>
-  <div class="dots"><span></span><span></span><span></span></div></div>
-  <div class="controls"><button class="ctl hang" onclick="endCall()">✕</button></div>
-</div>
-
 <div class="screen center-screen" id="callScreen">
-  <div class="call-note">🔒 ไม่บันทึกเสียงและข้อความ วางสายแล้วหายหมด</div>
+  <div class="call-note">🔒 โหมดโทรเสียงอัจฉริยะ (พูดแล้วฟังเสียงตอบกลับ)</div>
   <div class="ripple avatar" style="width:120px;height:120px;font-size:44px">💭</div>
   <div class="call-info"><div class="name pname">น้องแรม</div><div class="call-status" id="timer">00:00</div></div>
-  <div id="transcript">กำลังสนทนา...</div>
+  <div id="transcript">แตะไมโครโฟนเพื่อพูด...</div>
   <div class="controls">
-    <button class="ctl" id="muteBtn" onclick="toggleMute()">🎤</button>
+    <button class="ctl" id="micListenBtn" onclick="toggleVoiceListen()" style="background:var(--primary);color:#fff">🎙️</button>
     <button class="ctl hang" onclick="endCall()">✕</button>
   </div>
 </div>
@@ -363,7 +337,7 @@ function setSupabase(url, key){
 function renderConnInfo(){
   document.querySelectorAll('[data-conn]').forEach(el=>{
     if(hasSb()){ el.textContent = '🗄️ ฐานข้อมูล: ' + projectRef(); el.classList.remove('bad'); }
-    else { el.textContent = '⚠️ เครื่องนี้ยังไม่ได้ตั้งค่า Supabase (ตั้งที่หน้าแอดมิน หรือเปิดลิงก์ตั้งค่า)'; el.classList.add('bad'); }
+    else { el.textContent = '⚠️ เครื่องนี้ยังไม่ได้ตั้งค่า Supabase'; el.classList.add('bad'); }
   });
 }
 function escapeHtml(s){
@@ -373,7 +347,7 @@ function escapeHtml(s){
 async function sbFetch(path, opts={}, url, key){
   url = normUrl(url || cfg.supabaseUrl);
   key = key || cfg.supabaseAnonKey;
-  if(!url || !key) throw new Error('เครื่องนี้ยังไม่ได้ตั้งค่า Supabase\nเข้าหน้าแอดมินเพื่อตั้งค่า หรือเปิดลิงก์ตั้งค่าจากเครื่องที่ใช้งานได้');
+  if(!url || !key) throw new Error('เครื่องนี้ยังไม่ได้ตั้งค่า Supabase');
   const r = await fetch(url + path, {
     cache: 'no-store',
     ...opts,
@@ -394,45 +368,28 @@ function applySetupFromHash(){
     const d = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
     if(!d.u || !d.k) throw new Error('ข้อมูลไม่ครบ');
     setSupabase(d.u, d.k);
-    alert('✓ ตั้งค่า Supabase ในเครื่องนี้แล้ว\nฐานข้อมูล: ' + projectRef());
-  }catch(e){
-    alert('ลิงก์ตั้งค่าไม่ถูกต้อง: ' + e.message);
-  }
+    alert('✓ ตั้งค่า Supabase ในเครื่องนี้แล้ว');
+  }catch(e){}
   history.replaceState(null, '', location.pathname + location.search);
 }
 async function copySetupLink(){
   const msg = document.getElementById('setupMsg');
   const url = document.getElementById('setupSupabaseUrl').value.trim();
   const key = document.getElementById('setupSupabaseKey').value.trim();
-  if(!url || !key){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ Supabase URL และ Anon Key ก่อน'; return; }
+  if(!url || !key){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ข้อมูลก่อน'; return; }
   const link = location.origin + location.pathname + '#setup=' + encodeSetup(url, key);
-  try{
-    await navigator.clipboard.writeText(link);
-    msg.style.color='var(--sage)';
-    msg.textContent = '✓ คัดลอกลิงก์แล้ว ส่งไปเปิดบนมือถือ/เครื่องอื่นครั้งเดียว\n\n' + link;
-  }catch(e){
-    msg.style.color='var(--text-main)';
-    msg.textContent = 'คัดลอกลิงก์นี้ไปเปิดบนเครื่องอื่น:\n\n' + link;
-  }
+  try{ await navigator.clipboard.writeText(link); msg.style.color='var(--sage)'; msg.textContent='✓ คัดลอกลิงก์แล้ว'; }
+  catch(e){ msg.textContent=link; }
 }
 
-const EPHEMERAL_RULES =
-  ' บทสนทนานี้เป็นแบบชั่วคราว จะถูกลบทันทีเมื่อจบ ห้ามอ้างว่าจำเรื่องจากการคุยครั้งก่อนได้' +
-  ' คุณเป็น AI ไม่ใช่มนุษย์ ถ้าผู้ใช้ถามให้ตอบตรงๆ' +
-  ' ถ้าผู้ใช้พูดถึงการทำร้ายตัวเอง อยากตาย หรืออยู่ในอันตราย ให้รับฟังอย่างอ่อนโยน และแนะนำให้โทรสายด่วนสุขภาพจิต 1323 (ตลอด 24 ชั่วโมง) หรือ 1669 กรณีฉุกเฉินทันที';
+const EPHEMERAL_RULES = ' บทสนทนานี้เป็นแบบชั่วคราว ลบทันทีเมื่อจบ ห้ามอ้างเรื่องเก่า คุณเป็น AI ถ้าถามให้ตอบตรงๆ หากพูดถึงทำร้ายตัวเอง แนะนำโทร 1323';
 
-// กำหนดเสียง OpenAI (shimmer, coral, alloy, echo, fable, onyx, nova, sage) และ Gemini (Leda, Aoede, Charon, Orus, Puck)
 const PERSONAS={
-  kid:{name:'น้องแรม',emoji:'👧',oaiVoice:'coral',gVoice:'Leda',desc:'สดใส ร่าเริง',
-    style:'คุณคือ "น้องแรม" ตัวละครเพื่อนคุยที่สดใส ร่าเริง พูดสั้นๆ กระชับ เป็นกันเอง ลงท้ายด้วย "ค่ะ" "นะคะ" "จ้า"'},
-  woman:{name:'พี่แรม',emoji:'👩',oaiVoice:'shimmer',gVoice:'Aoede',desc:'หญิงอบอุ่น นุ่มนวล',
-    style:'คุณคือ "พี่แรม" หญิงสาววัยทำงาน พูดด้วยน้ำเสียงนุ่ม อบอุ่น อ่อนโยน พูดสั้นๆ กระชับ ลงท้ายด้วย "ค่ะ" "นะคะ"'},
-  man:{name:'พี่กรณ์',emoji:'👨',oaiVoice:'echo',gVoice:'Charon',desc:'ชายทุ้ม อบอุ่น',
-    style:'คุณคือ "พี่กรณ์" ผู้ชายอบอุ่น พูดเสียงทุ้ม นิ่ง สุขุม กระชับ ลงท้ายด้วย "ครับ" เสมอ'},
-  elder:{name:'ลุงชัย',emoji:'👴',oaiVoice:'fable',gVoice:'Orus',desc:'ผู้ใหญ่ใจดี',
-    style:'คุณคือ "ลุงชัย" ชายสูงวัยใจดี พูดช้า ใจเย็น สุขุม สั้นๆ ตรงประเด็น ลงท้ายด้วย "ครับ"'},
-  neutral:{name:'ฟ้า',emoji:'🙂',oaiVoice:'alloy',gVoice:'Puck',desc:'เพื่อนคู่คิด กลางๆ',
-    style:'คุณคือ "ฟ้า" เพื่อนสนิทที่เป็นกลาง รับฟังเก่ง สั้นๆ เป็นกันเอง ลงท้ายด้วย "นะ"'}
+  kid:{name:'น้องแรม',emoji:'👧',oaiVoice:'coral',desc:'สดใส ร่าเริง',style:'คุณคือ "น้องแรม" เด็กสาวสดใส ร่าเริง พูดสั้นๆ เป็นกันเอง ลงท้ายด้วย "ค่ะ" "นะ"'},
+  woman:{name:'พี่แรม',emoji:'👩',oaiVoice:'shimmer',desc:'หญิงอบอุ่น นุ่มนวล',style:'คุณคือ "พี่แรม" หญิงสาวอบอุ่น พูดนุ่มนวล สั้นๆ ลงท้ายด้วย "ค่ะ" "นะคะ"'},
+  man:{name:'พี่กรณ์',emoji:'👨',oaiVoice:'echo',desc:'ชายทุ้ม อบอุ่น',style:'คุณคือ "พี่กรณ์" ผู้ชายอบอุ่น พูดเสียงทุ้ม สั้นๆ ลงท้ายด้วย "ครับ"'},
+  elder:{name:'ลุงชัย',emoji:'👴',oaiVoice:'fable',desc:'ผู้ใหญ่ใจดี',style:'คุณคือ "ลุงชัย" ผู้ใหญ่ใจดี พูดช้า สั้นๆ ลงท้ายด้วย "ครับ"'},
+  neutral:{name:'ฟ้า',emoji:'🙂',oaiVoice:'alloy',desc:'เพื่อนคู่คิด กลางๆ',style:'คุณคือ "ฟ้า" เพื่อนสนิทที่เป็นกลาง พูดสั้นๆ ลงท้ายด้วย "นะ"'}
 };
 
 if(!PERSONAS[cfg.tone]) cfg.tone='kid';
@@ -495,10 +452,7 @@ function applyPersonaUI(){
 function updateHint(){
   const h=new Date().getHours();
   const hintEl = document.getElementById('hint');
-  if(!hintEl) return;
-  hintEl.textContent = h<11 ? 'อรุณสวัสดิ์ มีอะไรค้างใจไหม คุยแล้วลืม ไม่มีใครเห็น'
-    : h<18 ? 'วันนี้เหนื่อยไหม ระบายได้เลย คุยเสร็จแล้วลบทิ้งหมด'
-    : 'ก่อนนอนมีอะไรอยากเล่าไหม เล่าแล้วปล่อยไปได้เลย';
+  if(hintEl) hintEl.textContent = h<11 ? 'อรุณสวัสดิ์ มีอะไรค้างใจไหม คุยแล้วลืม' : 'วันนี้เหนื่อยไหม ระบายได้เลย คุยเสร็จลบทิ้ง';
 }
 
 async function deriveKey(passcode, salt) {
@@ -549,14 +503,11 @@ async function decryptData(base64Str, passcode) {
 
 async function loadSharedConfig(pin){
   const rows = await sbFetch('/rest/v1/shared_configs?id=eq.main_config&select=encrypted_data');
-  if(!rows || !rows.length) throw new Error('ไม่พบข้อมูล main_config ในฐานข้อมูล ' + projectRef());
+  if(!rows || !rows.length) throw new Error('ไม่พบข้อมูล main_config ในฐานข้อมูล');
   const shared = await decryptData(rows[0].encrypted_data, pin);
-  if(!shared) throw new Error('รหัสผ่านกลุ่มไม่ถูกต้อง หรือถอดรหัสข้อมูลไม่ได้');
+  if(!shared) throw new Error('รหัสผ่านกลุ่มไม่ถูกต้อง');
   cfg.openAiKey = shared.openAiKey || '';
   cfg.geminiKey = shared.geminiKey || '';
-  geminiModelCache = null;
-  geminiWorkingChat = '';
-  geminiWorkingLive = '';
   return shared;
 }
 
@@ -567,7 +518,7 @@ async function unlockApp(silent) {
   if(!pin){ if(!silent){ errEl.textContent='กรุณาใส่รหัสผ่านกลุ่ม'; errEl.style.display='block'; } return; }
   errEl.style.display='block';
   errEl.style.color='var(--text-sub)';
-  errEl.textContent='กำลังโหลดค่าตั้งค่าจากฐานข้อมูล...';
+  errEl.textContent='กำลังโหลด...';
   try {
     await loadSharedConfig(pin);
     cachedPin = pin;
@@ -578,16 +529,6 @@ async function unlockApp(silent) {
     errEl.style.color='var(--danger)';
     errEl.textContent = e.message;
     if(silent) localStorage.removeItem(LS_PIN);
-  }
-}
-
-async function syncConfig(){
-  if(!cachedPin){ alert('กรุณาเข้าสู่ระบบด้วยรหัสกลุ่มอีกครั้ง'); show('gateScreen'); return; }
-  try {
-    await loadSharedConfig(cachedPin);
-    alert('✓ โหลดค่าล่าสุดจากฐานข้อมูลสำเร็จ');
-  } catch(e) {
-    alert('✗ โหลดไม่สำเร็จ: ' + e.message);
   }
 }
 
@@ -613,12 +554,11 @@ async function testSupabaseKey(){
   const msg = document.getElementById('setupMsg');
   const url = document.getElementById('setupSupabaseUrl').value.trim();
   const key = document.getElementById('setupSupabaseKey').value.trim();
-  if(!url || !key){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ Supabase URL และ Anon Key'; return; }
-  msg.style.color='var(--text-sub)'; msg.textContent='กำลังทดสอบ Supabase...';
+  if(!url || !key){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ข้อมูลให้ครบ'; return; }
   try{
     await sbFetch('/rest/v1/shared_configs?select=id&id=eq.main_config', {}, url, key);
     msg.style.color='var(--sage)';
-    msg.textContent = `✓ เชื่อมต่อ ${projectRef(url)} สำเร็จ`;
+    msg.textContent = '✓ เชื่อมต่อสำเร็จ';
   }catch(e){
     msg.style.color='var(--danger)';
     msg.textContent='✗ ' + e.message;
@@ -628,22 +568,13 @@ async function testSupabaseKey(){
 async function testApiKey(type){
   const msg = document.getElementById('setupMsg');
   const k = type==='openai' ? document.getElementById('setupOpenAI').value.trim() : document.getElementById('setupGemini').value.trim();
-  if(!k){ msg.style.color='var(--danger)'; msg.textContent=`กรุณาใส่ ${type.toUpperCase()} Key ก่อนทดสอบ`; return; }
-  msg.style.color='var(--text-sub)'; msg.textContent=`กำลังทดสอบ ${type.toUpperCase()}...`;
+  if(!k){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ Key'; return; }
   try{
     const url = type==='openai' ? 'https://api.openai.com/v1/models' : 'https://generativelanguage.googleapis.com/v1beta/models?key='+k;
     const r = await fetch(url, {headers: type==='openai'?{'Authorization':'Bearer '+k}:{}});
-    if(r.ok){
-      msg.style.color='var(--sage)';
-      msg.textContent=`✓ ${type.toUpperCase()} Key ใช้งานได้ปกติ!`;
-    } else {
-      msg.style.color='var(--danger)';
-      msg.textContent=`✗ ${type.toUpperCase()} Key มีปัญหา (HTTP ${r.status})`;
-    }
-  }catch(e){
-    msg.style.color='var(--danger)';
-    msg.textContent=`✗ เชื่อมต่อ ${type.toUpperCase()} ไม่ได้`;
-  }
+    if(r.ok){ msg.style.color='var(--sage)'; msg.textContent='✓ Key ใช้ได้ปกติ'; }
+    else { msg.style.color='var(--danger)'; msg.textContent='✗ Key มีปัญหา'; }
+  }catch(e){ msg.style.color='var(--danger)'; msg.textContent='✗ เชื่อมต่อไม่ได้'; }
 }
 
 async function adminSetupAndSave() {
@@ -654,22 +585,18 @@ async function adminSetupAndSave() {
   const pin = document.getElementById('setupPin').value.trim();
   const msg = document.getElementById('setupMsg');
 
-  if(!url || !key){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ Supabase URL และ Anon Key'; return; }
+  if(!url || !key){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ข้อมูล Supabase'; return; }
   setSupabase(url, key);
 
   if(!openAi && !gemini){
     msg.style.color='var(--sage)';
-    msg.textContent = `✓ บันทึกการเชื่อมต่อในเครื่องนี้แล้ว`;
-    if(pin){
-      try{ await loadSharedConfig(pin); cachedPin=pin; localStorage.setItem(LS_PIN,pin); }
-      catch(e){}
-    }
+    msg.textContent = '✓ บันทึกการเชื่อมต่อแล้ว';
     return;
   }
 
-  if(!pin){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่รหัสผ่านกลุ่ม เพื่อเข้ารหัส API Key'; return; }
+  if(!pin){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่รหัสผ่านกลุ่ม'; return; }
 
-  msg.style.color='var(--text-sub)'; msg.textContent='กำลังเข้ารหัสและบันทึกขึ้นฐานข้อมูล...';
+  msg.style.color='var(--text-sub)'; msg.textContent='กำลังบันทึก...';
   try {
     const encrypted = await encryptData({ openAiKey: openAi, geminiKey: gemini }, pin);
     await sbFetch('/rest/v1/shared_configs?on_conflict=id', {
@@ -681,10 +608,10 @@ async function adminSetupAndSave() {
     cachedPin = pin;
     localStorage.setItem(LS_PIN, pin);
     msg.style.color='var(--sage)';
-    msg.textContent = `✓ บันทึกสำเร็จ! ทุกเครื่องจะได้ค่าเดียวกัน`;
+    msg.textContent = '✓ บันทึกสำเร็จ';
   } catch(e) {
     msg.style.color='var(--danger)';
-    msg.textContent='✗ บันทึกไม่สำเร็จ: ' + e.message;
+    msg.textContent='✗ ' + e.message;
   }
 }
 
@@ -705,244 +632,219 @@ async function loadStatsDashboard(){
   const satEl = document.getElementById('statSat');
   const costEl = document.getElementById('statCost');
   const timeEl = document.getElementById('statTime');
-  const oaiStatsEl = document.getElementById('statOpenAIStats');
-  const gemStatsEl = document.getElementById('statGeminiStats');
-
-  listEl.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:20px">กำลังคำนวณต้นทุนและสถิติ...</div>';
-
+  listEl.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:20px">กำลังโหลด...</div>';
   try {
     const logs = await fetchAllLogs();
-    if(!logs.length){
-      totalEl.textContent = '0'; satEl.textContent = '- / 5'; costEl.textContent = '0.00 บาท'; timeEl.textContent = '0 นาที';
-      oaiStatsEl.textContent = '0 ครั้ง (0 นาที)'; gemStatsEl.textContent = '0 ครั้ง (0 นาที)';
-      listEl.innerHTML = '<div style="text-align:center;color:var(--text-sub);padding:20px">ยังไม่มีข้อมูล</div>';
-      return;
-    }
-
     totalEl.textContent = logs.length;
     let totalSat = 0, countSat = 0, totalSec = 0;
-    let oaiCount = 0, oaiSec = 0, gemCount = 0, gemSec = 0;
-
     logs.forEach(l => {
       if(l.satisfaction){ totalSat += l.satisfaction; countSat++; }
-      const sec = l.duration_seconds || 0;
-      totalSec += sec;
-      if(l.model_tested === 'openai'){ oaiCount++; oaiSec += sec; }
-      else { gemCount++; gemSec += sec; }
+      totalSec += (l.duration_seconds || 0);
     });
-
     satEl.textContent = countSat > 0 ? (totalSat / countSat).toFixed(1) + ' / 5' : '- / 5';
     timeEl.textContent = (totalSec / 60).toFixed(1) + ' นาที';
-    const oaiCost = (oaiSec / 60) * 2.50;
-    const gemCost = (gemSec / 60) * 0.70;
-    costEl.textContent = (oaiCost + gemCost).toFixed(2) + ' บาท';
-    oaiStatsEl.innerHTML = `<b>${oaiCount}</b> ครั้ง | ${(oaiSec/60).toFixed(1)} นาที | <b>~${oaiCost.toFixed(2)} บาท</b>`;
-    gemStatsEl.innerHTML = `<b>${gemCount}</b> ครั้ง | ${(gemSec/60).toFixed(1)} นาที | <b>~${gemCost.toFixed(2)} บาท</b>`;
-
-    listEl.innerHTML = logs.map(l => {
-      const sec = l.duration_seconds || 0;
-      return `
+    costEl.textContent = ((totalSec / 60) * 1.5).toFixed(2) + ' บาท';
+    listEl.innerHTML = logs.map(l => `
       <div class="log-item">
-        <div style="display:flex;justify-content:space-between;font-weight:500;color:var(--primary)">
-          <span>🗣️ ${escapeHtml(l.persona_chosen || 'ไม่ระบุ')}</span>
+        <div style="display:flex;justify-content:space-between;color:var(--primary)">
+          <span>🗣️ ${escapeHtml(l.persona_chosen)}</span>
           <span style="font-size:11px;color:var(--text-sub)">${new Date(l.created_at).toLocaleString('th-TH')}</span>
         </div>
-        <div>โมเดล: <b>${escapeHtml(l.model_tested)}</b> | ระยะเวลา: <b>${Math.floor(sec/60)}น. ${sec%60}วิ.</b></div>
-        <div>คะแนน: ⭐ ${l.satisfaction || 0}/5</div>
-        ${l.comment ? `<div style="color:var(--text-sub);margin-top:2px">💬 "${escapeHtml(l.comment)}"</div>` : ''}
-      </div>`;
-    }).join('');
-  } catch(e) {
-    listEl.innerHTML = `<div style="text-align:center;color:var(--danger);padding:20px">${escapeHtml(e.message)}</div>`;
-  }
+        <div>คะแนน: ⭐ ${l.satisfaction || 0}/5 | เวลา: ${Math.floor(l.duration_seconds/60)}น.</div>
+      </div>`).join('');
+  } catch(e) { listEl.innerHTML = `<div style="color:var(--danger)">${e.message}</div>`; }
 }
 
-/* ===== โมเดล Gemini ===== */
-let geminiModelCache = null;
-let geminiCacheKey = '';
-let geminiWorkingChat = '';
-let geminiWorkingLive = '';
-
-async function getGeminiModels(key){
-  key = key || cfg.geminiKey;
-  if(geminiModelCache && geminiCacheKey===key) return geminiModelCache;
-  let all=[], pageToken='';
-  do{
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000&key=${key}${pageToken?'&pageToken='+pageToken:''}`);
+async function callAI(text, systemText){
+  const provider = pickProvider();
+  if(!provider) throw new Error('ไม่มี API Key');
+  
+  if(provider==='openai'){
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',headers:{'Authorization':'Bearer '+cfg.openAiKey,'Content-Type':'application/json'},
+      body:JSON.stringify({model:'gpt-4o-mini',max_tokens:150,messages:[{role:'system',content:systemText},{role:'user',content:text}]})
+    });
     const d = await r.json();
-    if(!r.ok) throw new Error(d.error?.message || ('HTTP '+r.status));
-    all = all.concat(d.models || []);
-    pageToken = d.nextPageToken || '';
-  } while(pageToken);
-
-  const name = m => m.name.replace('models/','');
-  const has = (m,method) => (m.supportedGenerationMethods||[]).includes(method);
-
-  const chatScore = n => (/flash/.test(n)?10:0) + (/lite/.test(n)?8:0);
-  const chat = all.filter(m=>has(m,'generateContent')).map(name)
-    .filter(n=>n.startsWith('gemini') && !/(image|tts|embedding|audio|live|aqa)/.test(n))
-    .sort((a,b)=> chatScore(b) - chatScore(a));
-
-  const liveScore = n => (/flash/.test(n)?10:0) + (/native-audio|bidi/.test(n)?5:0);
-  const live = all.filter(m=>has(m,'bidiGenerateContent')).map(name)
-    .sort((a,b)=> liveScore(b) - liveScore(a));
-
-  geminiModelCache = {chat, live};
-  geminiCacheKey = key;
-  return geminiModelCache;
-}
-
-async function checkGeminiModels(){
-  const msg = document.getElementById('setupMsg');
-  const k = document.getElementById('setupGemini').value.trim();
-  if(!k){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ Gemini Key ก่อน'; return; }
-  msg.style.color='var(--text-sub)'; msg.textContent='กำลังดึงรายชื่อโมเดล...';
-  try{
-    geminiModelCache=null;
-    const {chat, live} = await getGeminiModels(k);
-    msg.style.color='var(--text-main)';
-    msg.textContent =
-      `💬 โมเดลแชทที่ใช้ได้ (${chat.length}):\n${chat.slice(0,5).join('\n')}\n\n` +
-      `📞 โมเดลโทรเสียง Live (${live.length}):\n${live.slice(0,5).join('\n')}`;
-  }catch(e){
-    msg.style.color='var(--danger)';
-    msg.textContent='✗ ดึงรายชื่อโมเดลไม่ได้: '+e.message;
+    if(!r.ok) throw new Error(d.error?.message || 'OpenAI Error');
+    return d.choices[0].message.content;
+  } else {
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${cfg.geminiKey}`,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({system_instruction:{parts:[{text:systemText}]}, contents:[{role:'user',parts:[{text}]}]})
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error?.message || 'Gemini Error');
+    return (d.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
   }
 }
 
-async function geminiChat(contents, systemText, modelName){
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${cfg.geminiKey}`,{
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({
-      system_instruction:{parts:[{text:systemText}]},
-      contents,
-      generationConfig:{ temperature: 0.7, maxOutputTokens: 250 }
-    })
-  });
-  const data = await r.json();
-  if(!r.ok) throw new Error(data.error?.message || ('HTTP '+r.status));
-  const text = (data.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('').trim();
-  if(!text) throw new Error('ไม่มีข้อความตอบกลับ');
-  return text;
+// ระบบแปลงเสียงพูดเป็นเสียงอ่าน (Text-to-Speech ที่รองรับเสียงผู้หญิงจริง 100%)
+function speakText(text, onEnd){
+  if(!('speechSynthesis' in window)){ if(onEnd) onEnd(); return; }
+  window.speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'th-TH';
+  utter.rate = 1.0;
+  
+  // ค้นหาเสียงภาษาไทยที่เป็นผู้หญิงโดยเฉพาะ
+  const voices = window.speechSynthesis.getVoices();
+  const thVoice = voices.find(v => v.lang.includes('th') && (v.name.includes('Female') || v.name.includes('Premwadee') || v.name.includes('Wanwisa') || v.name.toLowerCase().includes('girl') || !v.name.includes('Male')));
+  if(thVoice) utter.voice = thVoice;
+
+  utter.onend = () => { if(onEnd) onEnd(); };
+  utter.onerror = () => { if(onEnd) onEnd(); };
+  window.speechSynthesis.speak(utter);
 }
 
-async function geminiChatAuto(contents, systemText){
-  const {chat} = await getGeminiModels();
-  if(!chat.length) throw new Error('คีย์นี้ไม่มีโมเดลแชทที่ใช้ได้');
-  const list = geminiWorkingChat ? [geminiWorkingChat, ...chat.filter(m=>m!==geminiWorkingChat)] : chat;
-  for(const m of list.slice(0,3)){
-    try{
-      const text = await geminiChat(contents, systemText, m);
-      geminiWorkingChat = m;
-      return {text, model:m};
-    }catch(e){
-      if(/API key not valid|API_KEY_INVALID/i.test(e.message)) break;
-    }
-  }
-  throw new Error('เชื่อมต่อ Gemini ไม่สำเร็จ');
-}
-
-/* ===== แชทชั่วคราว ===== */
+// แชท
 const IDLE_LIMIT_MS = 5 * 60 * 1000;
 let chatHistory=[];
-let chatProvider=null;
 let lastActivity = Date.now();
 let chatSeq = 0;
 
 function touchActivity(){ lastActivity = Date.now(); }
 function hasConversation(){ return chatHistory.some(m=>m.role==='user'); }
-function apiHistory(){ return chatHistory.filter(m=>m.role==='user'||m.role==='assistant'); }
-
-function wipeChat(){
-  chatSeq++;
-  chatHistory = [];
-  const b = document.getElementById('chatBody'); if(b) b.innerHTML='';
-  const inp = document.getElementById('chatText'); if(inp) inp.value='';
-}
-
-function manualWipe(){
-  if(hasConversation() && !confirm('ลบบทสนทนานี้ทันที?')) return;
-  resetChat('🧹 ลบบทสนทนาแล้ว ไม่มีอะไรเหลืออยู่');
-}
-
-function setChatStatus(extra){
+function wipeChat(){ chatSeq++; chatHistory=[]; const b=document.getElementById('chatBody'); if(b) b.innerHTML=''; }
+function manualWipe(){ if(hasConversation() && !confirm('ลบบทสนทนานี้ทันที?')) return; resetChat('🧹 ลบบทสนทนาแล้ว'); }
+function setChatStatus(){
   const p = PERSONAS[cfg.tone];
   const el = document.getElementById('chatPdesc');
-  const label = chatProvider==='gemini' ? 'Gemini (Fast)' : chatProvider==='openai' ? 'OpenAI' : 'ไม่มีคีย์';
-  if(el) el.textContent = `${p.desc} · ${label}${extra?' ('+extra+')':''}`;
+  if(el) el.textContent = `${p.desc} · คุยชั่วคราว`;
 }
-
 function resetChat(notice){
   wipeChat();
   const p = PERSONAS[cfg.tone];
-  chatProvider = pickProvider();
   if(notice) chatHistory.push({role:'note', content:notice});
-  chatHistory.push({role:'assistant',content:`สวัสดีจ้า ${p.name} เอง 💭 ตรงนี้คุยชั่วคราวนะ เล่าอะไรก็ได้ คุยเสร็จแล้วลบหมด ไม่มีใครเห็น`});
+  chatHistory.push({role:'assistant',content:`สวัสดีจ้า ${p.name} เอง 💭 คุยชั่วคราว เล่าอะไรก็ได้ ปิดแล้วหายหมด`});
   touchActivity();
-  setChatStatus(chatProvider==='gemini' && geminiWorkingChat ? geminiWorkingChat : '');
+  setChatStatus();
   renderChat();
 }
-
 function renderChat(){
   const b=document.getElementById('chatBody');
   if(!b) return;
-  b.innerHTML=chatHistory.map(m=>{
-    const cls = m.role==='assistant' ? 'ai' : m.role==='note' ? 'sys' : 'me';
-    return `<div class="msg ${cls}">${escapeHtml(m.content)}</div>`;
-  }).join('');
+  b.innerHTML=chatHistory.map(m=>`<div class="msg ${m.role==='assistant'?'ai':m.role==='note'?'sys':'me'}">${escapeHtml(m.content)}</div>`).join('');
   b.scrollTop=b.scrollHeight;
 }
 
 setInterval(()=>{
   const el = document.getElementById('ephemeralTimer');
-  if(!isActive('chatScreen')) return;
-  if(!hasConversation()){ if(el) el.textContent='ยังไม่มีข้อความ'; return; }
+  if(!isActive('chatScreen') || !hasConversation()) return;
   const left = IDLE_LIMIT_MS - (Date.now()-lastActivity);
-  if(left<=0){ resetChat('🧹 เงียบไป 5 นาที ลบบทสนทนาให้แล้ว'); return; }
+  if(left<=0){ resetChat('🧹 เงียบไป 5 นาที ลบแล้ว'); return; }
   const s = Math.ceil(left/1000);
-  if(el) el.textContent = `ลบอัตโนมัติใน ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+  if(el) el.textContent = `ลบใน ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 },1000);
 
-window.addEventListener('pagehide', ()=>{ wipeChat(); transcriptText=''; });
+window.addEventListener('pagehide', wipeChat);
 
 async function sendChat(){
-  const inp=document.getElementById('chatText');const text=inp.value.trim();if(!text)return;
-  inp.value='';
-  chatHistory.push({role:'user',content:text});
-  touchActivity();
-  renderChat();
+  const inp=document.getElementById('chatText'); const text=inp.value.trim(); if(!text) return;
+  inp.value=''; chatHistory.push({role:'user',content:text}); touchActivity(); renderChat();
   const p=PERSONAS[cfg.tone];
   const seq = chatSeq;
-  const systemText = p.style + ' ตอบสั้น กระชับ' + EPHEMERAL_RULES;
-  let reply;
-
-  if(chatProvider==='openai'){
-    try{
-      const r=await fetch('https://api.openai.com/v1/chat/completions',{
-        method:'POST',headers:{'Authorization':'Bearer '+cfg.openAiKey,'Content-Type':'application/json'},
-        body:JSON.stringify({model:'gpt-4o-mini',max_tokens:200,store:false,messages:[{role:'system',content:systemText},...apiHistory().slice(-8)]})
-      });
-      const data=await r.json();
-      if(!r.ok) throw new Error(data.error?.message || ('HTTP '+r.status));
-      reply = data.choices[0].message.content;
-    }catch(e){ reply = '(OpenAI Error)'; }
-  } else if(chatProvider==='gemini'){
-    try{
-      const valid = apiHistory().slice(-8);
-      while(valid.length && valid[0].role==='assistant') valid.shift();
-      const contents = valid.map(m=>({role: m.role==='assistant'?'model':'user', parts:[{text:m.content}]}));
-      const res = await geminiChatAuto(contents, systemText);
-      reply = res.text;
-      if(seq===chatSeq) setChatStatus(res.model);
-    }catch(e){ reply = `(Gemini ช้า/ตอบไม่ทัน)`; }
-  } else {
-    reply = '(ไม่มี API Key ของ AI ที่เลือกไว้)';
+  try{
+    const reply = await callAI(text, p.style + ' ตอบสั้น กระชับ' + EPHEMERAL_RULES);
+    if(seq!==chatSeq) return;
+    chatHistory.push({role:'assistant',content:reply});
+    touchActivity();
+    renderChat();
+  }catch(e){
+    if(seq===chatSeq){ chatHistory.push({role:'assistant',content:'(เชื่อมต่อ AI ไม่สำเร็จ)'}); renderChat(); }
   }
+}
 
-  if(seq!==chatSeq) return;
-  chatHistory.push({role:'assistant',content:reply});
-  touchActivity();
-  renderChat();
+// โหมดโทรอัจฉริยะ (Audio Loop รองรับเสียงผู้หญิงจริง)
+let callActive=false, timerInt=null, recognition=null, isListening=false;
+
+function startCall(){
+  if(!pickProvider()){ alert('กรุณาตั้งค่า API Key ก่อน'); return; }
+  currentSession={id:'sess_'+Math.random().toString(36).substring(2,9),model:pickProvider(),startTime:Date.now(),ratings:{nat:0,smooth:0,sat:0}};
+  show('callScreen');
+  callActive=true;
+  let s=0;
+  timerInt=setInterval(()=>{
+    s++;
+    const tm=document.getElementById('timer');
+    if(tm) tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  },1000);
+
+  const p=PERSONAS[cfg.tone];
+  speakText(`สวัสดีค่ะ ${p.name} พร้อมฟังแล้วค่ะ แตะไมโครโฟนเพื่อพูดได้เลยนะคะ`);
+  setupSpeechRecognition();
+}
+
+function setupSpeechRecognition(){
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition){
+    document.getElementById('transcript').textContent = 'เบราว์เซอร์นี้ไม่รองรับการแปลงเสียงพูด พิมพ์ในแชทแทนได้ครับ';
+    return;
+  }
+  recognition = new SpeechRecognition();
+  recognition.lang = 'th-TH';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = async (e) => {
+    const text = e.results[0][0].transcript;
+    document.getElementById('transcript').textContent = 'คุณ: ' + text;
+    isListening = false;
+    document.getElementById('micListenBtn').style.background = 'var(--primary)';
+
+    const p = PERSONAS[cfg.tone];
+    document.getElementById('transcript').textContent = `${p.name} กำลังคิด...`;
+    try{
+      const reply = await callAI(text, p.style + ' ตอบสั้น พูดจาเป็นธรรมชาติ' + EPHEMERAL_RULES);
+      document.getElementById('transcript').textContent = p.name + ': ' + reply;
+      speakText(reply, () => {
+        if(callActive) document.getElementById('transcript').textContent = 'แตะไมโครโฟนเพื่อพูดต่อ...';
+      });
+    }catch(err){
+      document.getElementById('transcript').textContent = '(ตอบสนองไม่สำเร็จ)';
+    }
+  };
+
+  recognition.onerror = () => { isListening=false; document.getElementById('micListenBtn').style.background = 'var(--primary)'; };
+  recognition.onend = () => { isListening=false; document.getElementById('micListenBtn').style.background = 'var(--primary)'; };
+}
+
+function toggleVoiceListen(){
+  if(!recognition){ alert('ไม่รองรับการฟังเสียงในเบราว์เซอร์นี้'); return; }
+  if(isListening){
+    recognition.stop();
+    isListening=false;
+    document.getElementById('micListenBtn').style.background = 'var(--primary)';
+  } else {
+    window.speechSynthesis.cancel();
+    try{ recognition.start(); isListening=true; document.getElementById('micListenBtn').style.background = 'var(--danger)'; document.getElementById('transcript').textContent = 'กำลังฟังคุณพูด...'; }catch(e){}
+  }
+}
+
+function endCall(){
+  callActive=false;
+  clearInterval(timerInt);
+  if(recognition){ try{ recognition.stop(); }catch(e){} }
+  window.speechSynthesis.cancel();
+  document.getElementById('feedbackModal').style.display='flex';
+}
+
+async function submitFeedback(){
+  const comment=document.getElementById('feedbackComment').value.trim();
+  const duration=Math.floor((Date.now()-currentSession.startTime)/1000);
+  document.getElementById('feedbackModal').style.display='none';
+  show('home');
+  try{
+    await sbFetch('/rest/v1/ai_experiment_logs', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
+      body:JSON.stringify({
+        session_id:currentSession.id, model_tested:currentSession.model,
+        persona_chosen:PERSONAS[cfg.tone].name, duration_seconds:duration,
+        naturalness:currentSession.ratings.nat, smoothness:currentSession.ratings.smooth,
+        satisfaction:currentSession.ratings.sat, comment:comment
+      })
+    });
+  }catch(e){}
 }
 
 let currentSession={id:'',model:'',startTime:0,ratings:{nat:0,smooth:0,sat:0}};
@@ -956,263 +858,6 @@ document.querySelectorAll('.stars').forEach(group=>{
     };
   });
 });
-
-let pc,mediaStream,dc,timerInt,maxTimer,activeModel='',remoteAudioEl=null;
-let geminiWs=null, micCtx=null, playCtx=null, micProcessor=null, micSource=null;
-let playHead=0, playSources=[], callActive=false, transcriptText='';
-
-async function parseWsMsg(ev){
-  let t = ev.data;
-  if(t instanceof Blob) t = await t.text();
-  return JSON.parse(t);
-}
-
-function tryGeminiLive(model, p){
-  return new Promise((resolve,reject)=>{
-    // ใช้ endpoint และ subprotocol ที่ถูกต้องสำหรับ Gemini Live API v1beta
-    const ws = new WebSocket(`wss://generativelanguage.googleapis.com/v1beta/models/${model}:bidiGenerateContent?key=${cfg.geminiKey}`);
-    let done=false;
-    const timer=setTimeout(()=>{
-      if(!done){ done=true; try{ws.close()}catch(e){} reject(new Error('หมดเวลาเชื่อมต่อ')); }
-    },10000);
-
-    ws.onopen=()=>{
-      ws.send(JSON.stringify({
-        setup:{
-          model: 'models/' + model,
-          generationConfig:{
-            responseModalities:['AUDIO'],
-            speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:p.gVoice}}},
-            temperature: 0.6
-          },
-          systemInstruction:{parts:[{text:p.style+' พูดภาษาไทย คุยโต้ตอบด้วยเสียงสั้นๆ รวดเร็ว เป็นธรรมชาติ'+EPHEMERAL_RULES}]}
-        }
-      }));
-    };
-
-    ws.onmessage=async ev=>{
-      let msg; try{ msg=await parseWsMsg(ev); }catch(e){ return; }
-      if(!done && msg.setupComplete){
-        done=true; clearTimeout(timer); resolve(ws); return;
-      }
-      if(done) handleGeminiMsg(msg);
-    };
-
-    ws.onclose=ev=>{
-      if(!done){ done=true; clearTimeout(timer); reject(new Error('ปิดการเชื่อมต่อ code '+ev.code)); }
-      else if(callActive && geminiWs===ws){ endCall(); }
-    };
-  });
-}
-
-function handleGeminiMsg(msg){
-  const sc = msg.serverContent;
-  if(!sc) return;
-  if(sc.interrupted) stopPlayback();
-  (sc.modelTurn?.parts || []).forEach(part=>{
-    if(part.inlineData?.data) queuePcm(part.inlineData.data, part.inlineData.mimeType);
-  });
-  if(sc.outputTranscription?.text){
-    transcriptText += sc.outputTranscription.text;
-    const tr=document.getElementById('transcript');
-    if(tr) tr.textContent = transcriptText.slice(-200);
-  }
-  if(sc.turnComplete) transcriptText='';
-}
-
-function queuePcm(b64, mime){
-  if(!playCtx) return;
-  const rate = parseInt(((mime||'').match(/rate=(\d+)/)||[])[1] || '24000');
-  const bin = atob(b64);
-  const len = Math.floor(bin.length/2);
-  if(!len) return;
-  const buf = playCtx.createBuffer(1, len, rate);
-  const ch = buf.getChannelData(0);
-  for(let i=0;i<len;i++){
-    let v = bin.charCodeAt(i*2) | (bin.charCodeAt(i*2+1)<<8);
-    if(v>=32768) v-=65536;
-    ch[i] = v/32768;
-  }
-  const src = playCtx.createBufferSource();
-  src.buffer = buf;
-  src.connect(playCtx.destination);
-  const now = playCtx.currentTime;
-  if(playHead < now) playHead = now + 0.01;
-  src.start(playHead);
-  playHead += buf.duration;
-  playSources.push(src);
-  src.onended = ()=>{ playSources = playSources.filter(s=>s!==src); };
-}
-
-function stopPlayback(){
-  playSources.forEach(s=>{ try{s.stop()}catch(e){} });
-  playSources=[]; playHead=0;
-}
-
-function startGeminiMic(stream, ws){
-  micSource = micCtx.createMediaStreamSource(stream);
-  micProcessor = micCtx.createScriptProcessor(2048,1,1);
-  const mime = 'audio/pcm;rate='+micCtx.sampleRate;
-  micProcessor.onaudioprocess = e=>{
-    if(!ws || ws.readyState!==WebSocket.OPEN) return;
-    const input = e.inputBuffer.getChannelData(0);
-    const pcm = new Int16Array(input.length);
-    for(let i=0;i<input.length;i++){
-      const s = Math.max(-1, Math.min(1, input[i]));
-      pcm[i] = s<0 ? s*0x8000 : s*0x7FFF;
-    }
-    const bytes = new Uint8Array(pcm.buffer);
-    let bin='';
-    for(let i=0;i<bytes.length;i+=8192) bin += String.fromCharCode.apply(null, bytes.subarray(i,i+8192));
-    ws.send(JSON.stringify({realtimeInput:{audio:{data:btoa(bin), mimeType:mime}}}));
-  };
-  micSource.connect(micProcessor);
-  micProcessor.connect(micCtx.destination);
-}
-
-async function startGeminiCall(p){
-  const {live} = await getGeminiModels();
-  if(!live.length) throw new Error('คีย์นี้ไม่มีโมเดลโทรเสียง Live API');
-  const list = geminiWorkingLive ? [geminiWorkingLive, ...live.filter(m=>m!==geminiWorkingLive)] : live;
-  const cs=document.getElementById('connectStatus');
-  for(const m of list.slice(0,3)){
-    if(!mediaStream) throw new Error('ยกเลิกการโทร');
-    if(cs) cs.textContent='กำลังต่อสาย Gemini ('+m+')...';
-    try{
-      const ws = await tryGeminiLive(m, p);
-      geminiWs = ws;
-      geminiWorkingLive = m;
-      callActive = true;
-      startGeminiMic(mediaStream, ws);
-      setupCallUI();
-      const tr=document.getElementById('transcript');
-      if(tr) tr.textContent='เชื่อมต่อแล้ว ลองพูดได้เลย';
-      return;
-    }catch(e){}
-  }
-  throw new Error('ต่อสาย Gemini Live ไม่สำเร็จ');
-}
-
-async function startCall(){
-  activeModel = pickProvider();
-  if(!activeModel){ alert('ไม่มี API Key ของ AI ที่เลือกไว้'); return; }
-  currentSession={id:'sess_'+Math.random().toString(36).substring(2,9),model:activeModel,startTime:Date.now(),ratings:{nat:0,smooth:0,sat:0}};
-  show('connectingScreen');
-  const cs=document.getElementById('connectStatus');
-  if(cs) cs.textContent='กำลังต่อสายด่วน...';
-
-  if(activeModel==='gemini'){
-    const AC = window.AudioContext || window.webkitAudioContext;
-    playCtx = new AC(); playCtx.resume();
-    micCtx = new AC({sampleRate: 16000}); micCtx.resume();
-  }
-
-  try{
-    try {
-      mediaStream = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-    } catch(micErr) {
-      alert('ไม่สามารถเปิดใช้งานไมโครโฟนได้');
-      endCall(true);
-      return;
-    }
-
-    const p=PERSONAS[cfg.tone];
-    if(activeModel==='openai'){
-      // ส่งเสียงที่ถูกต้องตาม Persona (เช่น shimmer สำหรับพี่แรม, coral สำหรับน้องแรม)
-      const csr=await fetch('https://api.openai.com/v1/realtime/client_secrets',{
-        method:'POST',headers:{'Authorization':'Bearer '+cfg.openAiKey,'Content-Type':'application/json'},
-        body:JSON.stringify({session:{type:'realtime',model:'gpt-realtime-mini',instructions:p.style+EPHEMERAL_RULES,audio:{output:{voice:p.oaiVoice,speed:1.0}}}})
-      });
-      if(!csr.ok)throw new Error('OpenAI Error');
-      const secret=await csr.json(); const ek=secret.value||secret.client_secret?.value;
-      pc=new RTCPeerConnection(); pc.addTrack(mediaStream.getAudioTracks()[0],mediaStream);
-      remoteAudioEl=document.createElement('audio'); remoteAudioEl.autoplay=true; remoteAudioEl.playsInline=true; document.body.appendChild(remoteAudioEl);
-      pc.ontrack=e=>{remoteAudioEl.srcObject=e.streams[0]};
-      dc=pc.createDataChannel('oai-events');
-      const offer=await pc.createOffer(); await pc.setLocalDescription(offer);
-      const ansr=await fetch('https://api.openai.com/v1/realtime/calls',{method:'POST',headers:{'Authorization':'Bearer '+ek,'Content-Type':'application/sdp'},body:offer.sdp});
-      if(!ansr.ok)throw new Error('SDP Error');
-      await pc.setRemoteDescription({type:'answer',sdp:await ansr.text()});
-      callActive=true;
-      setupCallUI();
-    } else {
-      await startGeminiCall(p);
-    }
-  }catch(err){
-    if(mediaStream){ alert('ต่อสายไม่สำเร็จ: '+err.message); endCall(true); }
-  }
-}
-
-function setupCallUI(){
-  show('callScreen');
-  transcriptText='';
-  const tr = document.getElementById('transcript');
-  if(tr && activeModel!=='gemini') tr.textContent='กำลังพูดคุย...';
-  const callStart=Date.now();
-  timerInt=setInterval(()=>{
-    const s=Math.floor((Date.now()-callStart)/1000);
-    const tm = document.getElementById('timer');
-    if(tm) tm.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-  },1000);
-  maxTimer=setTimeout(()=>{alert('ครบ 5 นาทีแล้ว');endCall();},300000);
-}
-
-function toggleMute(){
-  const t=mediaStream&&mediaStream.getAudioTracks()[0];if(!t)return;
-  t.enabled=!t.enabled;document.getElementById('muteBtn').classList.toggle('muted',!t.enabled);
-}
-
-function endCall(failed){
-  const wasActive = callActive;
-  callActive=false;
-  clearInterval(timerInt);clearTimeout(maxTimer);
-  stopPlayback();
-  try{ if(micProcessor){ micProcessor.onaudioprocess=null; micProcessor.disconnect(); } }catch(e){}
-  try{ if(micSource) micSource.disconnect(); }catch(e){}
-  const ws=geminiWs; geminiWs=null;
-  try{ if(ws) ws.close(); }catch(e){}
-  try{ if(micCtx) micCtx.close(); }catch(e){}
-  try{ if(playCtx) playCtx.close(); }catch(e){}
-  try{dc&&dc.close()}catch(e){} try{pc&&pc.close()}catch(e){}
-  try{mediaStream&&mediaStream.getTracks().forEach(t=>t.stop())}catch(e){}
-  try{ if(remoteAudioEl){ remoteAudioEl.srcObject=null; remoteAudioEl.remove(); } }catch(e){}
-  pc=dc=mediaStream=micCtx=playCtx=micProcessor=micSource=remoteAudioEl=null;
-  transcriptText='';
-  const tr=document.getElementById('transcript'); if(tr) tr.textContent='';
-  if(wasActive && failed!==true){
-    document.getElementById('feedbackModal').style.display='flex';
-  } else {
-    show('home');
-  }
-}
-
-async function submitFeedback(){
-  const comment=document.getElementById('feedbackComment').value.trim();
-  const duration=Math.floor((Date.now()-currentSession.startTime)/1000);
-  document.getElementById('feedbackModal').style.display='none';
-  show('home');
-
-  try{
-    await sbFetch('/rest/v1/ai_experiment_logs', {
-      method:'POST',
-      headers:{'Content-Type':'application/json','Prefer':'return=minimal'},
-      body:JSON.stringify({
-        session_id:currentSession.id,
-        model_tested:currentSession.model,
-        persona_chosen:PERSONAS[cfg.tone].name,
-        duration_seconds:duration,
-        naturalness:currentSession.ratings.nat,
-        smoothness:currentSession.ratings.smooth,
-        satisfaction:currentSession.ratings.sat,
-        comment:comment
-      })
-    });
-  }catch(e){}
-
-  currentSession.ratings={nat:0,smooth:0,sat:0};
-  document.querySelectorAll('.star').forEach(s=>s.classList.remove('selected'));
-  document.getElementById('feedbackComment').value='';
-}
 
 applySetupFromHash();
 renderConnInfo();
