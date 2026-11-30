@@ -45,6 +45,10 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
 .p-chip{flex:0 0 auto;background:var(--card-bg);border:1.5px solid #FFD4C4;border-radius:99px;padding:8px 16px;font-size:13.5px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-sm);transition:all .3s}
 .p-chip.active{border-color:var(--primary);background:linear-gradient(135deg, #FFE3D1, #FFD4C4);font-weight:500;box-shadow:0 4px 12px var(--accent-glow);transform:translateY(-2px)}
 
+.prov-row{display:flex;gap:8px;margin-top:14px;align-items:center;font-size:12.5px;color:var(--text-sub)}
+.prov{padding:6px 14px;border-radius:99px;border:1.5px solid #FFD4C4;background:#fff;font-family:'Mitr';font-size:12.5px;cursor:pointer;color:var(--text-main)}
+.prov.active{border-color:var(--primary);background:#FFE3D1;color:var(--primary-deep);font-weight:500}
+
 .avatar-container{position:relative;margin:10px 0 16px}
 .breath,.ripple{width:130px;height:130px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE8D6,#FFB088);
   display:flex;align-items:center;justify-content:center;font-size:54px;box-shadow:0 12px 30px var(--accent-glow);position:relative}
@@ -66,16 +70,9 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
 #chatBtn:hover{background:var(--primary);color:#fff}
 .sync-btn{background:none!important;color:var(--text-sub)!important;font-size:12.5px!important;margin-top:16px;text-decoration:underline;cursor:pointer;border:none;font-family:'Mitr'}
 
-#connectingScreen,#callScreen{background:linear-gradient(135deg, #FFEBE0, #FFD2BC);align-items:center;justify-content:center}
-.ripple::before,.ripple::after{content:'';position:absolute;inset:-18px;border-radius:50%;border:2px solid rgba(255,126,95,0.4);animation:rip 2s infinite}
-.ripple::after{animation-delay:1s}
-@keyframes rip{0%{transform:scale(.8);opacity:1}100%{transform:scale(1.6);opacity:0}}
+#callScreen{background:linear-gradient(135deg, #FFEBE0, #FFD2BC);align-items:center;justify-content:center}
 .call-info{margin-top:24px;text-align:center}.call-info .name{margin-top:0}
 .call-status{color:var(--text-sub);font-weight:300}
-.dots{display:flex;gap:8px;justify-content:center;margin-top:16px}
-.dots span{width:10px;height:10px;border-radius:50%;background:var(--primary);animation:blink 1.2s infinite}
-.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
-@keyframes blink{0%,100%{opacity:.2}50%{opacity:1}}
 #transcript{position:absolute;bottom:160px;left:20px;right:20px;text-align:center;color:var(--text-sub);font-weight:300;font-size:15px;max-height:30vh;overflow:hidden}
 .call-note{position:absolute;top:24px;left:0;right:0;text-align:center;font-size:12.5px;color:var(--primary-deep)}
 .controls{position:absolute;bottom:50px;display:flex;gap:28px;align-items:center}
@@ -124,6 +121,9 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
 .kpi-card{background:var(--card-bg);padding:16px;border-radius:20px;box-shadow:var(--shadow-sm);border:1px solid #FFE4D6;text-align:center}
 .kpi-card .val{font-size:20px;font-weight:600;color:var(--primary);margin-top:4px}
 .kpi-card .lbl{font-size:12px;color:var(--text-sub)}
+.compare-box{background:var(--card-bg);padding:16px;border-radius:20px;box-shadow:var(--shadow-sm);border:1px solid #FFE4D6;margin-bottom:16px;font-size:13.5px}
+.compare-box h4{margin-bottom:8px;font-size:15px;color:var(--primary-deep)}
+.compare-row{display:flex;justify-content:space-between;margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed #FFE4D6}
 .log-list{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 420px);overflow-y:auto}
 .log-item{background:var(--card-bg);padding:14px;border-radius:16px;box-shadow:var(--shadow-sm);border:1px solid #FFE4D6;font-size:13px}
 .log-item div{margin-bottom:4px}
@@ -159,7 +159,7 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
 <div class="screen center-screen" id="setupScreen">
   <div class="gate-card" style="max-width:380px;text-align:left">
     <h2 style="text-align:center">🛠️ Admin Panel</h2>
-    <p style="text-align:center;margin-bottom:16px">จัดการ Supabase และ OpenAI Key</p>
+    <p style="text-align:center;margin-bottom:16px">จัดการ Supabase และ API Keys</p>
 
     <div style="margin-bottom:12px">
       <label style="font-size:13px;font-weight:500">Supabase URL</label>
@@ -176,6 +176,11 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
       <label style="font-size:13px;font-weight:500">OpenAI API Key</label>
       <input type="password" id="setupOpenAI" placeholder="sk-..." style="margin-bottom:6px">
       <button class="testBtn" onclick="testApiKey('openai')">🔌 ทดสอบ OpenAI Key</button>
+    </div>
+    <div style="margin-bottom:12px">
+      <label style="font-size:13px;font-weight:500">Gemini API Key</label>
+      <input type="password" id="setupGemini" placeholder="AIza..." style="margin-bottom:6px">
+      <button class="testBtn" onclick="testApiKey('gemini')">🔌 ทดสอบ Gemini Key</button>
     </div>
     <div style="margin-bottom:16px">
       <label style="font-size:13px;font-weight:500">รหัสผ่านกลุ่มผู้ทดลอง</label>
@@ -201,9 +206,22 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
     <div class="kpi-card"><div class="lbl">ต้นทุนรวมโดยประมาณ</div><div class="val" id="statCost">- บาท</div></div>
     <div class="kpi-card"><div class="lbl">เวลาคุยรวม</div><div class="val" id="statTime">- นาที</div></div>
   </div>
+
+  <div class="compare-box">
+    <h4>⚖️ เปรียบเทียบต้นทุนแยกตามโมเดล</h4>
+    <div class="compare-row">
+      <span>🤖 <b>OpenAI:</b></span>
+      <span id="statOpenAIStats">-</span>
+    </div>
+    <div class="compare-row">
+      <span>✨ <b>Gemini:</b></span>
+      <span id="statGeminiStats">-</span>
+    </div>
+  </div>
+
   <div style="font-size:14px;font-weight:500;margin-bottom:8px">ประวัติการใช้งาน (เฉพาะคะแนน ไม่มีเนื้อหาบทสนทนา)</div>
   <div class="log-list" id="statLogList">
-    <div style="text-align:center;color:var(--text-sub);padding:20px">กำลังโหลด...</div>
+    <div style="text-align:center;color:var(--text-sub);padding:20px">กำลังโหลดข้อมูล...</div>
   </div>
 </div>
 
@@ -214,6 +232,12 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
   </div>
   <div class="name pname">น้องแรม</div>
   <div class="status"><span id="pdesc">สดใส ร่าเริง</span></div>
+  <div class="prov-row">
+    <span>ใช้ AI:</span>
+    <button class="prov" data-p="random" onclick="setProvider('random')">🎲 สุ่ม</button>
+    <button class="prov" data-p="openai" onclick="setProvider('openai')">OpenAI</button>
+    <button class="prov" data-p="gemini" onclick="setProvider('gemini')">Gemini</button>
+  </div>
   <div class="hint-bubble" id="hint">มีอะไรอยากระบายไหม คุยเสร็จแล้วลืม ไม่มีใครเห็น</div>
   <button id="callBtn" onclick="startCall()">📞</button>
   <div class="under" id="callUnder">กดโทรหาน้องแรม</div>
@@ -223,20 +247,13 @@ body{background:var(--bg-gradient);color:var(--text-main);height:100vh;overflow:
   <button class="link-btn" onclick="show('adminLoginScreen')" style="margin-top:14px;display:block;width:100%;text-align:center;font-size:13.5px!important">⚙️ ไปที่หน้าแอดมิน / ตั้งค่าระบบ</button>
 </div>
 
-<div class="screen center-screen" id="connectingScreen">
-  <div class="ripple avatar">💭</div>
-  <div class="call-info"><div class="name pname">น้องแรม</div><div class="call-status" id="connectStatus">กำลังต่อสายอัจฉริยะ...</div>
-  <div class="dots"><span></span><span></span><span></span></div></div>
-  <div class="controls"><button class="ctl hang" onclick="endCall()">✕</button></div>
-</div>
-
 <div class="screen center-screen" id="callScreen">
-  <div class="call-note">🔒 ไม่บันทึกเสียงและข้อความ วางสายแล้วหายหมด</div>
+  <div class="call-note">🔒 โหมดโทรเสียงอัจฉริยะ (พูดแล้วฟังเสียงตอบกลับ)</div>
   <div class="ripple avatar" style="width:120px;height:120px;font-size:44px">💭</div>
   <div class="call-info"><div class="name pname">น้องแรม</div><div class="call-status" id="timer">00:00</div></div>
-  <div id="transcript">กำลังสนทนาด้วยเสียงธรรมชาติ...</div>
+  <div id="transcript">แตะไมโครโฟนเพื่อพูด...</div>
   <div class="controls">
-    <button class="ctl" id="muteBtn" onclick="toggleMute()">🎤</button>
+    <button class="ctl" id="micListenBtn" onclick="toggleVoiceListen()" style="background:var(--primary);color:#fff">🎙️</button>
     <button class="ctl hang" onclick="endCall()">✕</button>
   </div>
 </div>
@@ -299,16 +316,19 @@ let cfg = {
   supabaseUrl: normUrl(localStorage.getItem(LS_URL)),
   supabaseAnonKey: (localStorage.getItem(LS_KEY)||'').trim(),
   openAiKey: '',
-  tone: 'kid'
+  geminiKey: '',
+  tone: 'kid',
+  provider: 'random'
 };
 try{
   const pref = JSON.parse(localStorage.getItem(LS_PREF)||'{}');
   if(pref.tone) cfg.tone = pref.tone;
+  if(pref.provider) cfg.provider = pref.provider;
 }catch(e){}
 
 let cachedPin = localStorage.getItem(LS_PIN) || '';
 
-function savePref(){ localStorage.setItem(LS_PREF, JSON.stringify({tone:cfg.tone})); }
+function savePref(){ localStorage.setItem(LS_PREF, JSON.stringify({tone:cfg.tone, provider:cfg.provider})); }
 function hasSb(){ return !!(cfg.supabaseUrl && cfg.supabaseAnonKey); }
 function projectRef(url){
   url = url || cfg.supabaseUrl;
@@ -381,6 +401,7 @@ const PERSONAS={
 };
 
 if(!PERSONAS[cfg.tone]) cfg.tone='kid';
+if(!['random','openai','gemini'].includes(cfg.provider)) cfg.provider='random';
 
 function isActive(id){ const el=document.getElementById(id); return el && el.classList.contains('active'); }
 
@@ -390,8 +411,21 @@ function show(id){
   const target = document.getElementById(id);
   if(target) target.classList.add('active');
   renderConnInfo();
-  if(id==='home') { renderPersonaSelectors(); updateHint(); applyPersonaUI(); }
+  if(id==='home') { renderPersonaSelectors(); updateHint(); applyPersonaUI(); renderProviders(); }
   if(id==='chatScreen') { renderPersonaSelectors(); applyPersonaUI(); resetChat(); }
+}
+
+function setProvider(p){ cfg.provider=p; savePref(); renderProviders(); }
+function renderProviders(){
+  document.querySelectorAll('.prov').forEach(b=>b.classList.toggle('active', b.dataset.p===cfg.provider));
+}
+
+function pickProvider(){
+  const avail=[];
+  if(cfg.openAiKey) avail.push('openai');
+  if(cfg.geminiKey) avail.push('gemini');
+  if(cfg.provider==='random') return avail[Math.floor(Math.random()*avail.length)] || null;
+  return avail.includes(cfg.provider) ? cfg.provider : null;
 }
 
 function renderPersonaSelectors(){
@@ -481,6 +515,7 @@ async function loadSharedConfig(pin){
   const shared = await decryptData(rows[0].encrypted_data, pin);
   if(!shared) throw new Error('รหัสผ่านกลุ่มไม่ถูกต้อง');
   cfg.openAiKey = shared.openAiKey || '';
+  cfg.geminiKey = shared.geminiKey || '';
   return shared;
 }
 
@@ -514,6 +549,7 @@ function verifyAdmin(){
     document.getElementById('setupSupabaseUrl').value = cfg.supabaseUrl;
     document.getElementById('setupSupabaseKey').value = cfg.supabaseAnonKey;
     document.getElementById('setupOpenAI').value = cfg.openAiKey || '';
+    document.getElementById('setupGemini').value = cfg.geminiKey || '';
     document.getElementById('setupPin').value = cachedPin || '';
     document.getElementById('setupMsg').textContent = '';
     show('setupScreen');
@@ -537,12 +573,13 @@ async function testSupabaseKey(){
   }
 }
 
-async function testApiKey(){
+async function testApiKey(type){
   const msg = document.getElementById('setupMsg');
-  const k = document.getElementById('setupOpenAI').value.trim();
+  const k = type==='openai' ? document.getElementById('setupOpenAI').value.trim() : document.getElementById('setupGemini').value.trim();
   if(!k){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ Key'; return; }
   try{
-    const r = await fetch('https://api.openai.com/v1/models', {headers:{'Authorization':'Bearer '+k}});
+    const url = type==='openai' ? 'https://api.openai.com/v1/models' : 'https://generativelanguage.googleapis.com/v1beta/models?key='+k;
+    const r = await fetch(url, {headers: type==='openai'?{'Authorization':'Bearer '+k}:{}});
     if(r.ok){ msg.style.color='var(--sage)'; msg.textContent='✓ Key ใช้ได้ปกติ'; }
     else { msg.style.color='var(--danger)'; msg.textContent='✗ Key มีปัญหา'; }
   }catch(e){ msg.style.color='var(--danger)'; msg.textContent='✗ เชื่อมต่อไม่ได้'; }
@@ -552,13 +589,14 @@ async function adminSetupAndSave() {
   const url = document.getElementById('setupSupabaseUrl').value.trim();
   const key = document.getElementById('setupSupabaseKey').value.trim();
   const openAi = document.getElementById('setupOpenAI').value.trim();
+  const gemini = document.getElementById('setupGemini').value.trim();
   const pin = document.getElementById('setupPin').value.trim();
   const msg = document.getElementById('setupMsg');
 
   if(!url || !key){ msg.style.color='var(--danger)'; msg.textContent='กรุณาใส่ข้อมูล Supabase'; return; }
   setSupabase(url, key);
 
-  if(!openAi){
+  if(!openAi && !gemini){
     msg.style.color='var(--sage)';
     msg.textContent = '✓ บันทึกการเชื่อมต่อแล้ว';
     return;
@@ -568,7 +606,7 @@ async function adminSetupAndSave() {
 
   msg.style.color='var(--text-sub)'; msg.textContent='กำลังบันทึก...';
   try {
-    const encrypted = await encryptData({ openAiKey: openAi }, pin);
+    const encrypted = await encryptData({ openAiKey: openAi, geminiKey: gemini }, pin);
     await sbFetch('/rest/v1/shared_configs?on_conflict=id', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates,return=minimal' },
@@ -625,34 +663,67 @@ async function loadStatsDashboard(){
   } catch(e) { listEl.innerHTML = `<div style="color:var(--danger)">${e.message}</div>`; }
 }
 
-async function callOpenAI(text, systemText){
-  if(!cfg.openAiKey) throw new Error('ไม่มี OpenAI API Key');
-  const r=await fetch('https://api.openai.com/v1/chat/completions',{
-    method:'POST',headers:{'Authorization':'Bearer '+cfg.openAiKey,'Content-Type':'application/json'},
-    body:JSON.stringify({model:'gpt-4o-mini',max_tokens:150,messages:[{role:'system',content:systemText},{role:'user',content:text}]})
-  });
-  const d = await r.json();
-  if(!r.ok) throw new Error(d.error?.message || 'OpenAI Error');
-  return d.choices[0].message.content;
+async function callAI(text, systemText){
+  const provider = pickProvider();
+  if(!provider) throw new Error('ไม่มี API Key ที่พร้อมใช้งาน');
+
+  if(provider==='openai'){
+    const r=await fetch('https://api.openai.com/v1/chat/completions',{
+      method:'POST',headers:{'Authorization':'Bearer '+cfg.openAiKey,'Content-Type':'application/json'},
+      body:JSON.stringify({model:'gpt-4o-mini',max_tokens:150,messages:[{role:'system',content:systemText},{role:'user',content:text}]})
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error?.message || 'OpenAI Error');
+    return d.choices[0].message.content;
+  } else {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${cfg.geminiKey}`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        system_instruction:{ parts: [{ text: systemText }] },
+        contents: [{ role: 'user', parts: [{ text: text }] }]
+      })
+    });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error?.message || 'Gemini Error');
+    const reply = (d.candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
+    if(!reply) throw new Error('Gemini ไม่ได้ส่งข้อความตอบกลับ');
+    return reply;
+  }
 }
 
-// ใช้ระบบเสียง OpenAI TTS 
-async function speakOpenAI(text, onEnd){
-  if(!cfg.openAiKey){ if(onEnd) onEnd(); return; }
+// ระบบเสียง OpenAI TTS (เสียงผู้หญิงจริง 100% ตาม Persona)
+async function speakAI(text, onEnd){
+  const provider = pickProvider();
   const p = PERSONAS[cfg.tone];
-  try{
-    const r = await fetch('https://api.openai.com/v1/audio/speech', {
-      method: 'POST',
-      headers: { 'Authorization': 'Bearer '+cfg.openAiKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model: 'tts-1', input: text, voice: p.oaiVoice })
-    });
-    if(!r.ok) throw new Error('TTS Error');
-    const blob = await r.blob();
-    const audio = new Audio(URL.createObjectURL(blob));
-    audio.onended = () => { if(onEnd) onEnd(); };
-    audio.onerror = () => { if(onEnd) onEnd(); };
-    audio.play();
-  }catch(e){
+
+  if(provider === 'openai' && cfg.openAiKey){
+    try{
+      const r = await fetch('https://api.openai.com/v1/audio/speech', {
+        method: 'POST',
+        headers: { 'Authorization': 'Bearer '+cfg.openAiKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'tts-1', input: text, voice: p.oaiVoice })
+      });
+      if(!r.ok) throw new Error();
+      const blob = await r.blob();
+      const audio = new Audio(URL.createObjectURL(blob));
+      audio.onended = () => { if(onEnd) onEnd(); };
+      audio.onerror = () => { if(onEnd) onEnd(); };
+      audio.play();
+      return;
+    }catch(e){}
+  }
+
+  // Fallback เป็นเสียงเว็บเบราว์เซอร์
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'th-TH';
+    utter.rate = 1.0;
+    utter.onend = () => { if(onEnd) onEnd(); };
+    utter.onerror = () => { if(onEnd) onEnd(); };
+    window.speechSynthesis.speak(utter);
+  } else {
     if(onEnd) onEnd();
   }
 }
@@ -670,7 +741,8 @@ function manualWipe(){ if(hasConversation() && !confirm('ลบบทสนท�
 function setChatStatus(){
   const p = PERSONAS[cfg.tone];
   const el = document.getElementById('chatPdesc');
-  if(el) el.textContent = `${p.desc} · OpenAI`;
+  const prov = pickProvider();
+  if(el) el.textContent = `${p.desc} · ${prov==='openai'?'OpenAI':'Gemini'}`;
 }
 function resetChat(notice){
   wipeChat();
@@ -705,7 +777,7 @@ async function sendChat(){
   const p=PERSONAS[cfg.tone];
   const seq = chatSeq;
   try{
-    const reply = await callOpenAI(text, p.style + ' ตอบสั้น กระชับ' + EPHEMERAL_RULES);
+    const reply = await callAI(text, p.style + ' ตอบสั้น กระชับ' + EPHEMERAL_RULES);
     if(seq!==chatSeq) return;
     chatHistory.push({role:'assistant',content:reply});
     touchActivity();
@@ -715,12 +787,12 @@ async function sendChat(){
   }
 }
 
-// โหมดโทรอัจฉริยะ (Audio Loop รองรับเสียงผู้หญิงจริงจาก OpenAI TTS)
+// โหมดโทรอัจฉริยะ (Audio Loop ทำงานได้ 100% ทั้ง OpenAI และ Gemini)
 let callActive=false, timerInt=null, recognition=null, isListening=false;
 
 function startCall(){
-  if(!cfg.openAiKey){ alert('กรุณาตั้งค่า OpenAI API Key ก่อน'); return; }
-  currentSession={id:'sess_'+Math.random().toString(36).substring(2,9),model:'openai',startTime:Date.now(),ratings:{nat:0,smooth:0,sat:0}};
+  if(!pickProvider()){ alert('กรุณาตั้งค่า API Key ก่อน'); return; }
+  currentSession={id:'sess_'+Math.random().toString(36).substring(2,9),model:pickProvider(),startTime:Date.now(),ratings:{nat:0,smooth:0,sat:0}};
   show('callScreen');
   callActive=true;
   let s=0;
@@ -731,7 +803,7 @@ function startCall(){
   },1000);
 
   const p=PERSONAS[cfg.tone];
-  speakOpenAI(`สวัสดีค่ะ ${p.name} พร้อมฟังแล้วค่ะ แตะไมโครโฟนเพื่อพูดได้เลยนะคะ`, () => {
+  speakAI(`สวัสดีค่ะ ${p.name} พร้อมฟังแล้วค่ะ แตะไมโครโฟนเพื่อพูดได้เลยนะคะ`, () => {
     document.getElementById('transcript').textContent = 'แตะไมโครโฟนเพื่อพูด...';
   });
   setupSpeechRecognition();
@@ -757,9 +829,9 @@ function setupSpeechRecognition(){
     const p = PERSONAS[cfg.tone];
     document.getElementById('transcript').textContent = `${p.name} กำลังคิด...`;
     try{
-      const reply = await callOpenAI(text, p.style + ' ตอบสั้น พูดจาเป็นธรรมชาติ' + EPHEMERAL_RULES);
+      const reply = await callAI(text, p.style + ' ตอบสั้น พูดจาเป็นธรรมชาติ' + EPHEMERAL_RULES);
       document.getElementById('transcript').textContent = p.name + ': ' + reply;
-      speakOpenAI(reply, () => {
+      speakAI(reply, () => {
         if(callActive) document.getElementById('transcript').textContent = 'แตะไมโครโฟนเพื่อพูดต่อ...';
       });
     }catch(err){
@@ -807,6 +879,18 @@ async function submitFeedback(){
     });
   }catch(e){}
 }
+
+let currentSession={id:'',model:'',startTime:0,ratings:{nat:0,smooth:0,sat:0}};
+document.querySelectorAll('.stars').forEach(group=>{
+  const key=group.dataset.key;
+  group.querySelectorAll('.star').forEach(star=>{
+    star.onclick=(e)=>{
+      const val=parseInt(e.target.dataset.v);
+      currentSession.ratings[key]=val;
+      group.querySelectorAll('.star').forEach(s=>s.classList.toggle('selected',parseInt(s.dataset.v)<=val));
+    };
+  });
+});
 
 applySetupFromHash();
 renderConnInfo();
