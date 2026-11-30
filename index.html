@@ -206,10 +206,10 @@ body{background:var(--bg);color:var(--text);height:100vh;overflow:hidden;max-wid
 </div>
 
 <div class="screen center-screen" id="callScreen">
-  <div class="call-note">🔒 โหมดโทรเสียง (พูด แล้วฟังเสียงตอบกลับ)</div>
+  <div class="call-note" id="callNote">🔒 โหมดโทรเสียง</div>
   <div class="ripple avatar" id="callAvatar" style="width:120px;height:120px;font-size:44px">💭</div>
   <div class="call-info"><div class="name pname">น้องแรม</div><div class="call-status" id="timer">00:00</div></div>
-  <div id="transcript">แตะไมโครโฟนเพื่อพูด...</div>
+  <div id="transcript">พูดได้เลย ไม่ต้องกดปุ่ม</div>
   <div id="ttsNote"></div>
   <div class="controls">
     <button class="ctl" id="micListenBtn" onclick="toggleVoiceListen()" style="background:var(--primary);color:#fff">🎙️</button>
@@ -656,7 +656,7 @@ async function sendChat(){
 }
 
 /* ---------- โหมดโทร ---------- */
-let callActive=false, timerInt=null, recognition=null, isListening=false, callHistory=[], callProvider=null;
+let callActive=false, timerInt=null, recognition=null, isListening=false, callHistory=[], callProvider=null, autoListen=true, busy=false;
 const $=id=>document.getElementById(id);
 
 async function startCall(){
@@ -669,10 +669,10 @@ async function startCall(){
   let s=0; timerInt=setInterval(()=>{ s++; $('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); },1000);
   const p=PERSONAS[cfg.tone];
   $('transcript').textContent=p.name+' กำลังเตรียมเสียง...';
-  const greet=`สวัสดี${p.name.startsWith('พี่กรณ์')||p.name==='ลุงชัย'?'ครับ':'ค่ะ'} ${p.name} พร้อมฟังแล้ว แตะไมโครโฟนเพื่อพูดได้เลย`;
-  const res=await speakAI(greet,callProvider,()=>{ if(callActive) $('transcript').textContent='แตะไมโครโฟนเพื่อพูด...'; });
+  const greet=`สวัสดี${p.name==='พี่กรณ์'||p.name==='ลุงชัย'?'ครับ':'ค่ะ'} ${p.name} พร้อมฟังแล้ว พูดได้เลย`;
+  autoListen=true; busy=true; setupSpeechRecognition();
+  const res=await speakAI(greet,callProvider,()=>{ busy=false; startListening(); });
   showTtsNote(res);
-  setupSpeechRecognition();
 }
 function showTtsNote(res){
   $('ttsNote').textContent=res.ok?'🔊 '+res.engine:'⚠️ ใช้เสียงเบราว์เซอร์ เพราะ: '+res.reason;
@@ -686,24 +686,43 @@ function setupSpeechRecognition(){
     isListening=false; $('micListenBtn').style.background='var(--primary)';
     const p=PERSONAS[cfg.tone];
     $('transcript').textContent='คุณ: '+text+'\n'+p.name+' กำลังคิด...';
-    callHistory.push({role:'user',content:text});
+    callHistory.push({role:'user',content:text}); busy=true;
     try{
       const {text:reply}=await callAI(callHistory,p.style+' ตอบสั้น 1-2 ประโยค พูดจาเป็นธรรมชาติ'+EPHEMERAL_RULES,callProvider);
       if(!callActive) return;
       callHistory.push({role:'assistant',content:reply});
       $('transcript').textContent=p.name+': '+reply;
-      const res=await speakAI(reply,callProvider,()=>{ if(callActive) $('transcript').textContent=p.name+': '+reply+'\n\n(แตะไมค์เพื่อพูดต่อ)'; });
+      const res=await speakAI(reply,callProvider,()=>{ busy=false; startListening(); });
       showTtsNote(res);
-    }catch(err){ $('transcript').textContent='⚠️ '+err.message; }
+    }catch(err){ $('transcript').textContent='⚠️ '+err.message; busy=false; setTimeout(startListening,2000); }
   };
-  recognition.onerror=ev=>{ isListening=false; $('micListenBtn').style.background='var(--primary)'; if(ev.error&&ev.error!=='no-speech'&&ev.error!=='aborted') $('transcript').textContent='ไมค์ผิดพลาด: '+ev.error; };
-  recognition.onend=()=>{ isListening=false; $('micListenBtn').style.background='var(--primary)'; };
+  recognition.onerror=ev=>{
+    isListening=false;
+    if(ev.error&&ev.error!=='no-speech'&&ev.error!=='aborted'){
+      autoListen=false;
+      $('transcript').textContent=(ev.error==='not-allowed'||ev.error==='service-not-allowed')?'ไม่ได้รับอนุญาตใช้ไมค์ กรุณาอนุญาตไมค์ แล้วแตะปุ่มไมค์':'ไมค์ผิดพลาด: '+ev.error+' (แตะปุ่มไมค์เพื่อลองใหม่)';
+    }
+    setMicUI();
+  };
+  recognition.onend=()=>{ isListening=false; setMicUI(); if(callActive&&autoListen&&!busy) setTimeout(startListening,400); };
 }
+function setMicUI(){
+  const b=$('micListenBtn'), n=$('callNote'); if(!b) return;
+  if(!autoListen){ b.style.background='var(--sub)'; b.textContent='🔇'; n.textContent='🔇 ปิดไมค์ (แตะเพื่อเปิด)'; }
+  else if(isListening){ b.style.background='var(--danger)'; b.textContent='🎙️'; n.textContent='🎙️ กำลังฟัง...'; }
+  else { b.style.background='var(--primary)'; b.textContent='🎙️'; n.textContent=busy?'💭 กำลังคุย...':'🎙️ พร้อมฟัง'; }
+}
+function startListening(){
+  if(!callActive||!autoListen||isListening||busy||!recognition) return;
+  try{ recognition.start(); isListening=true; setMicUI(); }
+  catch(e){ setMicUI(); }
+}
+// ปุ่มไมค์ = เปิด/ปิดการฟังอัตโนมัติ (ปกติไม่ต้องกด)
 function toggleVoiceListen(){
   if(!recognition){ alert('ไม่รองรับการฟังเสียงในเบราว์เซอร์นี้'); return; }
-  if(isListening){ recognition.stop(); return; }
-  stopSpeaking(); unlockAudio();
-  try{ recognition.start(); isListening=true; $('micListenBtn').style.background='var(--danger)'; $('transcript').textContent='กำลังฟังคุณพูด...'; }catch(e){}
+  unlockAudio();
+  if(autoListen){ autoListen=false; try{ recognition.abort(); }catch(e){} isListening=false; setMicUI(); }
+  else { autoListen=true; stopSpeaking(); busy=false; setMicUI(); startListening(); }
 }
 function endCall(){
   callActive=false; clearInterval(timerInt); stopSpeaking();
