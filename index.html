@@ -421,16 +421,17 @@ const EPHEMERAL_RULES =
   ' คุณเป็น AI ไม่ใช่มนุษย์ ถ้าผู้ใช้ถามให้ตอบตรงๆ' +
   ' ถ้าผู้ใช้พูดถึงการทำร้ายตัวเอง อยากตาย หรืออยู่ในอันตราย ให้รับฟังอย่างอ่อนโยน และแนะนำให้โทรสายด่วนสุขภาพจิต 1323 (ตลอด 24 ชั่วโมง) หรือ 1669 กรณีฉุกเฉินทันที';
 
+// กำหนดเสียง OpenAI (shimmer, coral, alloy, echo, fable, onyx, nova, sage) และ Gemini (Leda, Aoede, Charon, Orus, Puck)
 const PERSONAS={
-  kid:{name:'น้องแรม',emoji:'👧',voice:'coral',gVoice:'Leda',desc:'สดใส ร่าเริง',
+  kid:{name:'น้องแรม',emoji:'👧',oaiVoice:'coral',gVoice:'Leda',desc:'สดใส ร่าเริง',
     style:'คุณคือ "น้องแรม" ตัวละครเพื่อนคุยที่สดใส ร่าเริง พูดสั้นๆ กระชับ เป็นกันเอง ลงท้ายด้วย "ค่ะ" "นะคะ" "จ้า"'},
-  woman:{name:'พี่แรม',emoji:'👩',voice:'marin',gVoice:'Aoede',desc:'หญิงอบอุ่น นุ่มนวล',
+  woman:{name:'พี่แรม',emoji:'👩',oaiVoice:'shimmer',gVoice:'Aoede',desc:'หญิงอบอุ่น นุ่มนวล',
     style:'คุณคือ "พี่แรม" หญิงสาววัยทำงาน พูดด้วยน้ำเสียงนุ่ม อบอุ่น อ่อนโยน พูดสั้นๆ กระชับ ลงท้ายด้วย "ค่ะ" "นะคะ"'},
-  man:{name:'พี่กรณ์',emoji:'👨',voice:'cedar',gVoice:'Charon',desc:'ชายทุ้ม อบอุ่น',
+  man:{name:'พี่กรณ์',emoji:'👨',oaiVoice:'echo',gVoice:'Charon',desc:'ชายทุ้ม อบอุ่น',
     style:'คุณคือ "พี่กรณ์" ผู้ชายอบอุ่น พูดเสียงทุ้ม นิ่ง สุขุม กระชับ ลงท้ายด้วย "ครับ" เสมอ'},
-  elder:{name:'ลุงชัย',emoji:'👴',voice:'ash',gVoice:'Orus',desc:'ผู้ใหญ่ใจดี',
+  elder:{name:'ลุงชัย',emoji:'👴',oaiVoice:'fable',gVoice:'Orus',desc:'ผู้ใหญ่ใจดี',
     style:'คุณคือ "ลุงชัย" ชายสูงวัยใจดี พูดช้า ใจเย็น สุขุม สั้นๆ ตรงประเด็น ลงท้ายด้วย "ครับ"'},
-  neutral:{name:'ฟ้า',emoji:'🙂',voice:'alloy',gVoice:'Puck',desc:'เพื่อนคู่คิด กลางๆ',
+  neutral:{name:'ฟ้า',emoji:'🙂',oaiVoice:'alloy',gVoice:'Puck',desc:'เพื่อนคู่คิด กลางๆ',
     style:'คุณคือ "ฟ้า" เพื่อนสนิทที่เป็นกลาง รับฟังเก่ง สั้นๆ เป็นกันเอง ลงท้ายด้วย "นะ"'}
 };
 
@@ -756,7 +757,7 @@ async function loadStatsDashboard(){
   }
 }
 
-/* ===== ปรับแต่งความเร็ว Gemini (เน้นรุ่น Flash & Lite เป็นหลัก) ===== */
+/* ===== โมเดล Gemini ===== */
 let geminiModelCache = null;
 let geminiCacheKey = '';
 let geminiWorkingChat = '';
@@ -777,8 +778,7 @@ async function getGeminiModels(key){
   const name = m => m.name.replace('models/','');
   const has = (m,method) => (m.supportedGenerationMethods||[]).includes(method);
 
-  // ให้คะแนนโมเดลตระกูล Flash และ Lite สูงสุดเพื่อให้เลือกใช้ตัวที่เร็วที่สุดก่อน
-  const chatScore = n => (/flash/.test(n)?10:0) + (/lite/.test(n)?8:0) + (/pro/.test(n)?-5:0);
+  const chatScore = n => (/flash/.test(n)?10:0) + (/lite/.test(n)?8:0);
   const chat = all.filter(m=>has(m,'generateContent')).map(name)
     .filter(n=>n.startsWith('gemini') && !/(image|tts|embedding|audio|live|aqa)/.test(n))
     .sort((a,b)=> chatScore(b) - chatScore(a));
@@ -816,7 +816,7 @@ async function geminiChat(contents, systemText, modelName){
     body: JSON.stringify({
       system_instruction:{parts:[{text:systemText}]},
       contents,
-      generationConfig:{ temperature: 0.7, maxOutputTokens: 250 } // จำกัดความยาวเพื่อความเร็ว
+      generationConfig:{ temperature: 0.7, maxOutputTokens: 250 }
     })
   });
   const data = await r.json();
@@ -928,7 +928,6 @@ async function sendChat(){
     }catch(e){ reply = '(OpenAI Error)'; }
   } else if(chatProvider==='gemini'){
     try{
-      // ลดประวัติส่งย้อนหลังเหลือ 8 ข้อความ เพื่อความเร็วสูงสุด
       const valid = apiHistory().slice(-8);
       while(valid.length && valid[0].role==='assistant') valid.shift();
       const contents = valid.map(m=>({role: m.role==='assistant'?'model':'user', parts:[{text:m.content}]}));
@@ -970,23 +969,23 @@ async function parseWsMsg(ev){
 
 function tryGeminiLive(model, p){
   return new Promise((resolve,reject)=>{
+    // ใช้ endpoint และ subprotocol ที่ถูกต้องสำหรับ Gemini Live API v1beta
     const ws = new WebSocket(`wss://generativelanguage.googleapis.com/v1beta/models/${model}:bidiGenerateContent?key=${cfg.geminiKey}`);
     let done=false;
     const timer=setTimeout(()=>{
       if(!done){ done=true; try{ws.close()}catch(e){} reject(new Error('หมดเวลาเชื่อมต่อ')); }
-    },8000);
+    },10000);
 
     ws.onopen=()=>{
       ws.send(JSON.stringify({
         setup:{
-          model:'models/'+model,
+          model: 'models/' + model,
           generationConfig:{
             responseModalities:['AUDIO'],
             speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:p.gVoice}}},
             temperature: 0.6
           },
-          systemInstruction:{parts:[{text:p.style+' พูดภาษาไทย คุยโต้ตอบด้วยเสียงสั้นๆ รวดเร็ว เป็นธรรมชาติ'+EPHEMERAL_RULES}]},
-          outputAudioTranscription:{}
+          systemInstruction:{parts:[{text:p.style+' พูดภาษาไทย คุยโต้ตอบด้วยเสียงสั้นๆ รวดเร็ว เป็นธรรมชาติ'+EPHEMERAL_RULES}]}
         }
       }));
     };
@@ -1000,7 +999,7 @@ function tryGeminiLive(model, p){
     };
 
     ws.onclose=ev=>{
-      if(!done){ done=true; clearTimeout(timer); reject(new Error('ปิดการเชื่อมต่อ')); }
+      if(!done){ done=true; clearTimeout(timer); reject(new Error('ปิดการเชื่อมต่อ code '+ev.code)); }
       else if(callActive && geminiWs===ws){ endCall(); }
     };
   });
@@ -1052,7 +1051,7 @@ function stopPlayback(){
 
 function startGeminiMic(stream, ws){
   micSource = micCtx.createMediaStreamSource(stream);
-  micProcessor = micCtx.createScriptProcessor(1024,1,1); // ลด buffer ขนาดเล็กเพื่อให้ส่งเสียงไวขึ้น
+  micProcessor = micCtx.createScriptProcessor(2048,1,1);
   const mime = 'audio/pcm;rate='+micCtx.sampleRate;
   micProcessor.onaudioprocess = e=>{
     if(!ws || ws.readyState!==WebSocket.OPEN) return;
@@ -1119,9 +1118,10 @@ async function startCall(){
 
     const p=PERSONAS[cfg.tone];
     if(activeModel==='openai'){
+      // ส่งเสียงที่ถูกต้องตาม Persona (เช่น shimmer สำหรับพี่แรม, coral สำหรับน้องแรม)
       const csr=await fetch('https://api.openai.com/v1/realtime/client_secrets',{
         method:'POST',headers:{'Authorization':'Bearer '+cfg.openAiKey,'Content-Type':'application/json'},
-        body:JSON.stringify({session:{type:'realtime',model:'gpt-realtime-mini',instructions:p.style+EPHEMERAL_RULES,audio:{output:{voice:p.voice,speed:1.0}}}})
+        body:JSON.stringify({session:{type:'realtime',model:'gpt-realtime-mini',instructions:p.style+EPHEMERAL_RULES,audio:{output:{voice:p.oaiVoice,speed:1.0}}}})
       });
       if(!csr.ok)throw new Error('OpenAI Error');
       const secret=await csr.json(); const ek=secret.value||secret.client_secret?.value;
